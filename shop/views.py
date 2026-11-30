@@ -1,3 +1,5 @@
+from decimal import Decimal, InvalidOperation
+
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -98,13 +100,45 @@ class AlbumListView(APIView):
         if search:
             albums = albums.filter(title__icontains=search)
         if genre:
-            albums = albums.filter(genre_id=genre)
+            try:
+                genre_id = int(genre)
+            except ValueError:
+                return Response(
+                    {"error": "genre має бути числом"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            albums = albums.filter(genre_id=genre_id)
         if artist:
-            albums = albums.filter(artist_id=artist)
+            try:
+                artist_id = int(artist)
+            except ValueError:
+                return Response(
+                    {"error": "artist має бути числом"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            albums = albums.filter(artist_id=artist_id)
         if min_price:
-            albums = albums.filter(price__gte=min_price)
+            try:
+                min_price_val = Decimal(min_price)
+                if not min_price_val.is_finite():
+                    raise InvalidOperation
+            except InvalidOperation:
+                return Response(
+                    {"error": "min_price має бути числом"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            albums = albums.filter(price__gte=min_price_val)
         if max_price:
-            albums = albums.filter(price__lte=max_price)
+            try:
+                max_price_val = Decimal(max_price)
+                if not max_price_val.is_finite():
+                    raise InvalidOperation
+            except InvalidOperation:
+                return Response(
+                    {"error": "max_price має бути числом"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            albums = albums.filter(price__lte=max_price_val)
         if in_stock is not None:
             in_stock_lower = in_stock.lower()
             if in_stock_lower == "true":
