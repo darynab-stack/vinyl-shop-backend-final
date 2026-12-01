@@ -232,3 +232,31 @@ def test_patch_album_zero_price_returns_200(admin_api_client, album):
     assert response.status_code == 200
     album.refresh_from_db()
     assert album.price == 0
+
+
+@pytest.mark.django_db
+def test_filter_albums_invalid_min_price_returns_400(api_client):
+    response = api_client.get("/api/albums/", {"min_price": "abc"})
+    assert response.status_code == 400
+    assert "error" in response.data
+
+
+@pytest.mark.django_db
+def test_filter_albums_invalid_max_price_returns_400(api_client):
+    response = api_client.get("/api/albums/", {"max_price": "abc"})
+    assert response.status_code == 400
+    assert "error" in response.data
+
+
+@pytest.mark.django_db
+def test_filter_albums_invalid_genre_returns_400(api_client):
+    response = api_client.get("/api/albums/", {"genre": "abc"})
+    assert response.status_code == 400
+    assert "error" in response.data
+
+
+@pytest.mark.django_db
+def test_filter_albums_invalid_artist_returns_400(api_client):
+    response = api_client.get("/api/albums/", {"artist": "abc"})
+    assert response.status_code == 400
+    assert "error" in response.data
